@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GRADUANDOMATH | Motor Científico</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+:root {
+  --bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;
+  --text:#edf3fb;--muted:#9aabc1;--accent:#38bdf8;--accent2:#818cf8;
+  --green:#34d399;--red:#fb7185;--yellow:#fbbf24;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:255px;background:#0e1929;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:8px 12px 25px;font-size:21px;font-weight:900;letter-spacing:-.8px}
+.brand span{color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:6px;font-weight:600}
+.nav-label{color:#71849d;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:14px 12px 8px}
+.nav-btn{width:100%;border:0;background:transparent;color:#aab9cc;text-align:left;padding:12px;border-radius:9px;margin:2px 0;display:flex;gap:12px;align-items:center;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:#1b2c43;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--accent)}
+.nav-icon{width:20px;text-align:center;color:var(--accent);font-size:16px}
+.side-bottom{margin-top:auto;padding:15px 12px;color:#72849b;font-size:11px;line-height:1.6}
+.main{flex:1;min-width:0}
+.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#0e1929}
+.topbar-title{font-size:13px;color:var(--muted)}
+.status{font-size:11px;color:var(--yellow);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.content{max-width:1500px;margin:auto;padding:30px}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}
+h1{font-size:27px;margin:0 0 8px;letter-spacing:-.8px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:1.8px;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+.card-title{font-size:13px;font-weight:750;margin-bottom:15px}
+.metric{font-size:26px;font-weight:800;margin:8px 0}
+.metric-label{font-size:11px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:16px;text-align:left;color:var(--text)}
+.quick:hover{border-color:var(--accent);transform:translateY(-2px)}
+.quick b{display:block;font-size:13px;margin-bottom:7px}.quick small{font-size:11px;color:var(--muted)}
+.field{margin-bottom:15px}
+label{display:block;font-size:11px;color:#b8c7d9;margin-bottom:7px;font-weight:650}
+input,select,textarea{width:100%;background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);outline:none;font-size:13px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+.row-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.btn{border:0;border-radius:8px;padding:11px 17px;background:var(--accent);color:#06111d;font-size:12px;font-weight:800}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:#24364e;color:#eaf3ff;border:1px solid #344963}
+.btn.green{background:var(--green);color:#05251a}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.output{background:#0a1422;border:1px solid var(--line);border-radius:9px;padding:16px;min-height:90px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.output h3{font-size:13px;color:var(--accent);margin:0 0 10px}
+.output .answer{font-size:19px;font-weight:750;color:var(--green);margin:10px 0}
+.steps{padding-left:20px;margin:10px 0;color:#c4d1e1}
+.steps li{margin:8px 0}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#15324a;color:#7dd3fc;font-size:10px;font-weight:750}
+.plot{height:420px;width:100%}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.result-table{width:100%;border-collapse:collapse;font-size:12px}
+.result-table th,.result-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.result-table th{color:var(--muted)}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.mobile-menu{display:none}
+@media(max-width:900px){
+.sidebar{width:215px}.content{padding:22px}.span-8,.span-7,.span-5,.span-4{grid-column:span 12}
+}
+@media(max-width:650px){
+.app{display:block}.sidebar{position:fixed;z-index:20;left:-260px;top:0;bottom:0;width:250px;transition:.2s}
+.sidebar.open{left:0}.topbar{padding:0 15px}.mobile-menu{display:inline-block;background:transparent;border:0;color:white;font-size:22px;margin-right:12px}
+.content{padding:18px 13px}.heading{display:block}.quick-grid{grid-template-columns:repeat(2,1fr)}
+.span-6{grid-column:span 12}.row-fields{grid-template-columns:1fr}.plot{height:340px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">GRADUANDO<span>MATH</span><small>SCIENTIFIC COMPUTING</small></div>
+  <div class="nav-label">PLATAFORMA</div>
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Panel principal</button>
+  <button class="nav-btn" data-page="calculator"><span class="nav-icon">∑</span>Álgebra y ecuaciones</button>
+  <button class="nav-btn" data-page="calculus"><span class="nav-icon">∫</span>Cálculo diferencial e integral</button>
+  <button class="nav-btn" data-page="ode"><span class="nav-icon">∂</span>Ecuaciones diferenciales</button>
+  <button class="nav-btn" data-page="graphs"><span class="nav-icon">⌁</span>Gráficas 2D y 3D</button>
+  <div class="nav-label">CIENCIAS APLICADAS</div>
+  <button class="nav-btn" data-page="physics"><span class="nav-icon">⚛</span>Física</button>
+  <button class="nav-btn" data-page="engineering"><span class="nav-icon">⌗</span>Ingeniería</button>
+  <button class="nav-btn" data-page="numerical"><span class="nav-icon">≈</span>Métodos numéricos</button>
+  <button class="nav-btn" data-page="statistics"><span class="nav-icon">▥</span>Estadística</button>
+  <div class="nav-label">CUENTA</div>
+  <button class="nav-btn" data-page="history"><span class="nav-icon">◷</span>Historial de operaciones</button>
+  <div class="side-bottom">GRADUANDOMATH<br>Motor matemático y científico<br><span style="color:#38bdf8">Desarrollado por GRADUANDO</span></div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center">
+    <button class="mobile-menu" id="menuBtn">☰</button>
+    <div class="topbar-title">Entorno de cálculo científico / <span id="currentSection">Panel principal</span></div>
+  </div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando con el motor...</span></div>
+</header>
+
+<div class="content">
+<section class="page active" id="page-home">
+  <div class="heading">
+    <div><div class="eyebrow">ENTORNO MATEMÁTICO INTEGRADO</div><h1>Panel de operaciones</h1><div class="subtitle">Resuelve expresiones, desarrolla procedimientos matemáticos y explora modelos científicos.</div></div>
+    <span class="pill">MOTOR COMPUTACIONAL</span>
+  </div>
+  <div class="grid">
+    <div class="card span-4"><div class="metric">01</div><div class="metric-label">Álgebra simbólica y ecuaciones</div></div>
+    <div class="card span-4"><div class="metric">02</div><div class="metric-label">Cálculo diferencial e integral</div></div>
+    <div class="card span-4"><div class="metric">03</div><div class="metric-label">Representación gráfica 2D y 3D</div></div>
+    <div class="card span-12">
+      <div class="card-title">Acceso rápido</div>
+      <div class="quick-grid">
+        <button class="quick" data-go="calculator"><b>∑ Álgebra</b><small>Simplificación, factorización y ecuaciones</small></button>
+        <button class="quick" data-go="calculus"><b>∫ Cálculo</b><small>Derivadas, integrales y límites</small></button>
+        <button class="quick" data-go="ode"><b>∂ Ecuaciones diferenciales</b><small>Resolución simbólica de EDO</small></button>
+        <button class="quick" data-go="graphs"><b>⌁ Gráficas</b><small>Funciones en dos y tres dimensiones</small></button>
+        <button class="quick" data-go="numerical"><b>≈ Métodos numéricos</b><small>Newton-Raphson y aproximaciones</small></button>
+        <button class="quick" data-go="statistics"><b>▥ Estadística</b><small>Medidas descriptivas de datos</small></button>
+      </div>
+    </div>
+    <div class="card span-7"><div class="card-title">Calculadora simbólica rápida</div>
+      <div class="field"><label>Expresión matemática</label><input id="quickExpression" placeholder="Ejemplo: x^2 + 3*x + 2"></div>
+      <div class="btn-row"><button class="btn" id="quickSolveBtn">Resolver expresión</button><button class="btn secondary" id="quickClearBtn">Limpiar</button></div>
+      <div class="output" id="quickOutput" style="margin-top:15px">El resultado aparecerá aquí.</div>
+    </div>
+    <div class="card span-5"><div class="card-title">Estado del sistema</div>
+      <div class="metric" style="font-size:17px" id="apiState">Verificando...</div>
+      <div class="notice">El motor matemático se ejecuta en el servidor Python. La disponibilidad depende del servicio de alojamiento.</div>
+      <button class="btn secondary" style="margin-top:12px" id="checkApi">Comprobar conexión</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-calculator">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 01</div><h1>Álgebra y ecuaciones</h1><div class="subtitle">Operaciones simbólicas, expresiones algebraicas y resolución de ecuaciones.</div></div></div>
+  <div class="grid">
+    <div class="card span-5">
+      <div class="field"><label>Tipo de operación</label><select id="algOperation">
+        <option value="simplify">Simplificar expresión</option><option value="factor">Factorizar</option><option value="expand">Desarrollar / expandir</option><option value="equation">Resolver ecuación</option>
+      </select></div>
+      <div class="field"><label>Expresión o ecuación</label><textarea id="algExpression" placeholder="Ejemplo: x^2 - 5*x + 6 = 0"></textarea></div>
+      <button class="btn" id="algSolve">Calcular</button>
+    </div>
+    <div class="card span-7"><div class="card-title">Desarrollo y respuesta</div><div class="output" id="algOutput">Ingresa una expresión para comenzar.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-calculus">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 02</div><h1>Cálculo diferencial e integral</h1><div class="subtitle">Derivación, integración, límites y evaluación de integrales definidas.</div></div></div>
+  <div class="grid">
+    <div class="card span-5">
+      <div class="field"><label>Operación</label><select id="calcOperation">
+        <option value="derivative">Primera derivada</option><option value="derivative2">Segunda derivada</option><option value="integral">Integral indefinida</option><option value="definite_integral">Integral definida</option><option value="limit">Límite</option>
+      </select></div>
+      <div class="field"><label>Función f(x)</label><textarea id="calcExpression" placeholder="Ejemplo: x^3 + 2*x^2 - 5*x"></textarea></div>
+      <div class="row-fields">
+        <div class="field"><label>Variable</label><input id="calcVariable" value="x"></div>
+        <div class="field"><label>Punto del límite</label><input id="calcPoint" value="0"></div>
+        <div class="field"><label>Límite inferior</label><input id="calcLower" value="0"></div>
+        <div class="field"><label>Límite superior</label><input id="calcUpper" value="1"></div>
+      </div>
+      <button class="btn" id="calcSolve">Resolver operación</button>
+    </div>
+    <div class="card span-7"><div class="card-title">Procedimiento matemático</div><div class="output" id="calcOutput">El desarrollo aparecerá aquí.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-ode">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 03</div><h1>Ecuaciones diferenciales</h1><div class="subtitle">Solución simbólica de ecuaciones diferenciales ordinarias compatibles con el motor.</div></div></div>
+  <div class="grid">
+    <div class="card span-5">
+      <div class="field"><label>Ecuación diferencial</label><textarea id="odeExpression" placeholder="Ejemplo: y1 + y = 0"></textarea></div>
+      <div class="notice">Utiliza y para la función desconocida, y1 para su primera derivada, y2 para la segunda derivada, etc. Ejemplo: y2 - 3*y1 + 2*y = 0.</div>
+      <button class="btn" id="odeSolve" style="margin-top:15px">Resolver EDO</button>
+    </div>
+    <div class="card span-7"><div class="card-title">Solución</div><div class="output" id="odeOutput">La solución se mostrará aquí.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-graphs">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 04</div><h1>Gráficas matemáticas 2D y 3D</h1><div class="subtitle">Representación interactiva de funciones y superficies matemáticas.</div></div></div>
+  <div class="grid">
+    <div class="card span-4">
+      <div class="field"><label>Tipo de gráfica</label><select id="graphType"><option value="2d">Función 2D: y = f(x)</option><option value="3d">Superficie 3D: z = f(x,y)</option></select></div>
+      <div class="field"><label>Función</label><input id="graphExpression" value="sin(x)*x"></div>
+      <div class="row-fields">
+        <div class="field"><label>X mínimo</label><input id="xMin" type="number" value="-10"></div>
+        <div class="field"><label>X máximo</label><input id="xMax" type="number" value="10"></div>
+        <div class="field"><label>Y mínimo (3D)</label><input id="yMin" type="number" value="-10"></div>
+        <div class="field"><label>Y máximo (3D)</label><input id="yMax" type="number" value="10"></div>
+      </div>
+      <button class="btn" id="drawGraph">Generar gráfica</button>
+      <div class="notice">Funciones disponibles: sin, cos, tan, exp, log, sqrt, abs y potencias. Usa * para multiplicar.</div>
+    </div>
+    <div class="card span-8"><div class="card-title">Visualizador interactivo</div><div id="graphPlot" class="plot"></div></div>
+  </div>
+</section>
+
+<section class="page" id="page-physics">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 05</div><h1>Física</h1><div class="subtitle">Calculadoras de cinemática y mecánica básica.</div></div></div>
+  <div class="grid">
+    <div class="card span-6">
+      <div class="card-title">Movimiento rectilíneo uniformemente acelerado</div>
+      <div class="row-fields">
+        <div class="field"><label>Velocidad inicial (m/s)</label><input id="v0" type="number" value="0"></div>
+        <div class="field"><label>Aceleración (m/s²)</label><input id="acc" type="number" value="2"></div>
+        <div class="field"><label>Tiempo (s)</label><input id="time" type="number" value="5"></div>
+      </div>
+      <button class="btn" id="mruaCalc">Calcular movimiento</button>
+      <div class="output" id="mruaOutput" style="margin-top:14px">Ingresa los datos del movimiento.</div>
+    </div>
+    <div class="card span-6">
+      <div class="card-title">Segunda ley de Newton</div>
+      <div class="field"><label>Masa (kg)</label><input id="mass" type="number" value="10"></div>
+      <div class="field"><label>Aceleración (m/s²)</label><input id="newtonAcc" type="number" value="2"></div>
+      <button class="btn" id="forceCalc">Calcular fuerza</button>
+      <div class="output" id="forceOutput" style="margin-top:14px">F = m × a</div>
+    </div>
+    <div class="card span-6">
+      <div class="card-title">Esfuerzo axial promedio</div>
+      <div class="field"><label>Fuerza axial (N)</label><input id="axialForce" type="number" value="10000"></div>
+      <div class="field"><label>Área transversal (mm²)</label><input id="axialArea" type="number" value="500"></div>
+      <button class="btn" id="stressCalc">Calcular esfuerzo</button>
+      <div class="output" id="stressOutput" style="margin-top:14px">σ = F / A</div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-engineering">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 06</div><h1>Ingeniería</h1><div class="subtitle">Herramientas de cálculo elemental para problemas de ingeniería.</div></div></div>
+  <div class="grid">
+    <div class="card span-6">
+      <div class="card-title">Conversión de unidades de esfuerzo</div>
+      <div class="field"><label>Valor</label><input type="number" id="stressValue" value="1"></div>
+      <div class="field"><label>Unidad de origen</label><select id="stressUnit"><option value="MPa">MPa</option><option value="Pa">Pa</option><option value="kPa">kPa</option><option value="GPa">GPa</option></select></div>
+      <button class="btn" id="convertStress">Convertir a las demás unidades</button>
+      <div class="output" id="stressConversion" style="margin-top:14px">Los valores convertidos aparecerán aquí.</div>
+    </div>
+    <div class="card span-6">
+      <div class="card-title">Área de sección rectangular</div>
+      <div class="field"><label>Base (mm)</label><input type="number" id="rectBase" value="200"></div>
+      <div class="field"><label>Altura (mm)</label><input type="number" id="rectHeight" value="300"></div>
+      <button class="btn" id="rectCalc">Calcular propiedades geométricas</button>
+      <div class="output" id="rectOutput" style="margin-top:14px">A = b × h</div>
+    </div>
+  </div>
+  <p class="notice">Estas calculadoras son herramientas generales. No sustituyen el análisis estructural completo, la revisión normativa ni la validación profesional de diseños.</p>
+</section>
+
+<section class="page" id="page-numerical">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 07</div><h1>Métodos numéricos</h1><div class="subtitle">Aproximación de raíces mediante el método de Newton-Raphson.</div></div></div>
+  <div class="grid">
+    <div class="card span-5">
+      <div class="field"><label>Función f(x)</label><input id="newtonFunction" value="x^2 - 2"></div>
+      <div class="field"><label>Derivada f'(x)</label><input id="newtonDerivative" placeholder="Opcional: se calcula automáticamente"></div>
+      <div class="field"><label>Valor inicial</label><input id="newtonInitial" type="number" value="1"></div>
+      <div class="row-fields"><div class="field"><label>Tolerancia</label><input id="newtonTolerance" type="number" value="0.000001" step="any"></div><div class="field"><label>Iteraciones máximas</label><input id="newtonIterations" type="number" value="50"></div></div>
+      <button class="btn" id="newtonSolve">Ejecutar método</button>
+    </div>
+    <div class="card span-7"><div class="card-title">Iteraciones y aproximación</div><div class="output" id="newtonOutput">Los cálculos aparecerán aquí.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-statistics">
+  <div class="heading"><div><div class="eyebrow">MÓDULO 08</div><h1>Estadística descriptiva</h1><div class="subtitle">Cálculo de medidas centrales, dispersión y resumen de datos.</div></div></div>
+  <div class="grid">
+    <div class="card span-5">
+      <div class="field"><label>Datos numéricos</label><textarea id="statData" placeholder="Ejemplo: 12, 15, 18, 20, 22, 25, 30"></textarea></div>
+      <div class="field"><label>Separador</label><select id="statSeparator"><option value="auto">Automático (coma o espacio)</option><option value="comma">Comas</option><option value="space">Espacios</option></select></div>
+      <button class="btn" id="statSolve">Calcular estadísticos</button>
+    </div>
+    <div class="card span-7"><div class="card-title">Resumen estadístico</div><div class="output" id="statOutput">Ingresa un conjunto de datos.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-history">
+  <div class="heading"><div><div class="eyebrow">REGISTRO LOCAL</div><h1>Historial de operaciones</h1><div class="subtitle">Consultas realizadas desde este navegador.</div></div><button class="btn secondary" id="clearHistory">Borrar historial</button></div>
+  <div class="card"><div id="historyList"><div class="notice">Todavía no hay operaciones registradas.</div></div></div>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+const API_BASE = "https://TU-SERVICIO.onrender.com";
+const $ = id => document.getElementById(id);
+const pageNames = {
+ home:"Panel principal",calculator:"Álgebra y ecuaciones",calculus:"Cálculo diferencial e integral",
+ ode:"Ecuaciones diferenciales",graphs:"Gráficas 2D y 3D",physics:"Física",
+ engineering:"Ingeniería",numerical:"Métodos numéricos",statistics:"Estadística",history:"Historial"
+};
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $("currentSection").textContent=pageNames[name]||name;
+ $("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function outputHTML(data){
+ let html="";
+ if(data.title) html+=`<h3>${esc(data.title)}</h3>`;
+ if(data.result!==undefined) html+=`<div class="answer">${esc(data.result)}</div>`;
+ if(data.steps?.length) html+=`<ol class="steps">${data.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+ if(data.message) html+=`<p>${esc(data.message)}</p>`;
+ if(data.table) html+=data.table;
+ if(data.note) html+=`<p class="notice">${esc(data.note)}</p>`;
+ return html||"Operación completada.";
+}
+async function api(path,payload=null){
+ const options=payload?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}:{};
+ const response=await fetch(API_BASE+path,options);
+ const data=await response.json().catch(()=>({detail:"El servidor devolvió una respuesta no válida."}));
+ if(!response.ok) throw new Error(data.detail||data.message||"Error al procesar la operación.");
+ return data;
+}
+function setOutput(id,html){$(id).innerHTML=html;}
+function saveHistory(title,expression,result){
+ let items=JSON.parse(localStorage.getItem("gm_history")||"[]");
+ items.unshift({date:new Date().toLocaleString(),title,expression,result});
+ localStorage.setItem("gm_history",JSON.stringify(items.slice(0,50)));
+ renderHistory();
+}
+function renderHistory(){
+ const items=JSON.parse(localStorage.getItem("gm_history")||"[]");
+ $("historyList").innerHTML=items.length?items.map(i=>`<div class="history-item"><b>${esc(i.title)}</b><div style="color:#9aabc1;margin:5px 0">${esc(i.expression)}</div><div>${esc(i.result)}</div><small style="color:#71849b">${esc(i.date)}</small></div>`).join(""):'<div class="notice">Todavía no hay operaciones registradas.</div>';
+}
+async function runSolve(payload,target,title){
+ setOutput(target,"Procesando operación...");
+ try{
+  const data=await api("/solve",payload);
+  setOutput(target,outputHTML(data));
+  saveHistory(title,payload.expression||payload.equation||"",data.result);
+ }catch(e){setOutput(target,`<span style="color:#fb7185">${esc(e.message)}</span>`);}
+}
+$("quickSolveBtn").onclick=()=>runSolve({operation:"simplify",expression:$("quickExpression").value},"quickOutput","Simplificación rápida");
+$("quickClearBtn").onclick=()=>{$("quickExpression").value="";setOutput("quickOutput","El resultado aparecerá aquí.");};
+$("algSolve").onclick=()=>runSolve({operation:$("algOperation").value,expression:$("algExpression").value},"algOutput","Álgebra");
+$("calcSolve").onclick=()=>runSolve({
+ operation:$("calcOperation").value,expression:$("calcExpression").value,
+ variable:$("calcVariable").value,point:$("calcPoint").value,
+ lower:$("calcLower").value,upper:$("calcUpper").value
+},"calcOutput","Cálculo");
+$("odeSolve").onclick=()=>runSolve({operation:"ode",expression:$("odeExpression").value},"odeOutput","Ecuación diferencial");
+
+async function checkConnection(){
+ $("statusText").textContent="Comprobando conexión...";
+ $("apiState").textContent="Verificando...";
+ try{
+  const d=await api("/health");
+  $("statusText").textContent="Motor conectado";
+  $("statusDot").style.background="var(--green)";
+  $("apiState").textContent=d.status==="ok"?"Motor disponible":"Servidor activo";
+ }catch(e){
+  $("statusText").textContent="Motor no disponible";
+  $("statusDot").style.background="var(--red)";
+  $("apiState").textContent="Sin conexión";
+ }
+}
+$("checkApi").onclick=checkConnection;
+
+$("drawGraph").onclick=async()=>{
+ const type=$("graphType").value,expression=$("graphExpression").value;
+ $("graphPlot").innerHTML="Generando gráfica...";
+ try{
+  if(type==="2d"){
+   const d=await api("/plot2d",{expression,x_min:Number($("xMin").value),x_max:Number($("xMax").value),points:500});
+   Plotly.newPlot("graphPlot",[{x:d.x,y:d.y,type:"scatter",mode:"lines",line:{color:"#38bdf8",width:3},name:"f(x)"}],{
+    paper_bgcolor:"#121d2e",plot_bgcolor:"#121d2e",font:{color:"#dce8f6"},
+    margin:{l:55,r:20,t:25,b:50},xaxis:{gridcolor:"#26364d",zerolinecolor:"#64748b"},
+    yaxis:{gridcolor:"#26364d",zerolinecolor:"#64748b"}
+   },{responsive:true});
+  }else{
+   const d=await api("/plot3d",{expression,x_min:Number($("xMin").value),x_max:Number($("xMax").value),y_min:Number($("yMin").value),y_max:Number($("yMax").value),points:55});
+   Plotly.newPlot("graphPlot",[{x:d.x,y:d.y,z:d.z,type:"surface",colorscale:"Viridis",showscale:true}],{
+    paper_bgcolor:"#121d2e",font:{color:"#dce8f6"},margin:{l:0,r:0,t:20,b:0},
+    scene:{bgcolor:"#121d2e",xaxis:{gridcolor:"#34445a"},yaxis:{gridcolor:"#34445a"},zaxis:{gridcolor:"#34445a"}}
+   },{responsive:true});
+  }
+ }catch(e){$("graphPlot").innerHTML=`<div style="color:#fb7185;padding:15px">${esc(e.message)}</div>`;}
+};
+
+$("mruaCalc").onclick=()=>{
+ const v0=Number($("v0").value),a=Number($("acc").value),t=Number($("time").value);
+ if(![v0,a,t].every(Number.isFinite)||t<0)return setOutput("mruaOutput","Verifica los valores ingresados.");
+ const vf=v0+a*t,s=v0*t+.5*a*t*t;
+ setOutput("mruaOutput",`<h3>Resultados del movimiento</h3><p>Velocidad final: <b>${vf.toFixed(4)} m/s</b></p><p>Desplazamiento: <b>${s.toFixed(4)} m</b></p><p>Aceleración: <b>${a} m/s²</b></p><p>Tiempo: <b>${t} s</b></p><div class="notice">Ecuaciones: v = v₀ + at; Δx = v₀t + ½at².</div>`);
+};
+$("forceCalc").onclick=()=>{
+ const m=Number($("mass").value),a=Number($("newtonAcc").value);
+ if(!Number.isFinite(m*a)||m<0)return setOutput("forceOutput","Verifica los datos.");
+ setOutput("forceOutput",`<h3>Fuerza resultante</h3><div class="answer">${(m*a).toFixed(4)} N</div>F = m × a = ${m} × ${a}`);
+};
+$("stressCalc").onclick=()=>{
+ const F=Number($("axialForce").value),A=Number($("axialArea").value);
+ if(!Number.isFinite(F)||!Number.isFinite(A)||A<=0)return setOutput("stressOutput","El área debe ser mayor que cero.");
+ const mpa=F/A;
+ setOutput("stressOutput",`<h3>Esfuerzo axial promedio</h3><div class="answer">${mpa.toFixed(4)} MPa</div>σ = F/A. Con F en N y A en mm², el resultado es N/mm² = MPa.`);
+};
+$("convertStress").onclick=()=>{
+ const v=Number($("stressValue").value),u=$("stressUnit").value;
+ const factors={Pa:1,kPa:1e3,MPa:1e6,GPa:1e9},pa=v*factors[u];
+ setOutput("stressConversion",`<h3>Conversiones equivalentes</h3>${Object.keys(factors).map(k=>`<p>${k}: <b>${(pa/factors[k]).toExponential(6)}</b></p>`).join("")}`);
+};
+$("rectCalc").onclick=()=>{
+ const b=Number($("rectBase").value),h=Number($("rectHeight").value);
+ if(b<=0||h<=0||!Number.isFinite(b*h))return setOutput("rectOutput","Las dimensiones deben ser mayores que cero.");
+ setOutput("rectOutput",`<h3>Propiedades geométricas</h3><p>Área: <b>${(b*h).toFixed(3)} mm²</b></p><p>Inercia respecto al eje centroidal horizontal: <b>${(b*h**3/12).toFixed(3)} mm⁴</b></p><p>Inercia respecto al eje centroidal vertical: <b>${(h*b**3/12).toFixed(3)} mm⁴</b></p>`);
+};
+$("newtonSolve").onclick=async()=>{
+ const payload={expression:$("newtonFunction").value,derivative:$("newtonDerivative").value||null,
+ initial:Number($("newtonInitial").value),tolerance:Number($("newtonTolerance").value),max_iterations:Number($("newtonIterations").value)};
+ setOutput("newtonOutput","Calculando...");
+ try{
+  const d=await api("/newton",payload);
+  const rows=d.iterations.map(r=>`<tr><td>${r.iteration}</td><td>${Number(r.x).toPrecision(9)}</td><td>${Number(r.fx).toExponential(4)}</td><td>${Number(r.error).toExponential(4)}</td></tr>`).join("");
+  setOutput("newtonOutput",`<h3>Resultado numérico</h3><div class="answer">${esc(d.root)}</div><p>${esc(d.message)}</p><table class="result-table"><thead><tr><th>Iteración</th><th>x</th><th>f(x)</th><th>Error</th></tr></thead><tbody>${rows}</tbody></table>`);
+  saveHistory("Newton-Raphson",payload.expression,d.root);
+ }catch(e){setOutput("newtonOutput",esc(e.message));}
+};
+$("statSolve").onclick=async()=>{
+ const raw=$("statData").value.trim();
+ const values=raw.split(/[,\s;]+/).filter(Boolean).map(Number);
+ if(!values.length||values.some(v=>!Number.isFinite(v)))return setOutput("statOutput","Introduce datos numéricos válidos separados por comas o espacios.");
+ setOutput("statOutput","Calculando...");
+ try{
+  const d=await api("/statistics",{values});
+  setOutput("statOutput",`<h3>Resumen descriptivo</h3>${Object.entries(d.statistics).map(([k,v])=>`<p>${esc(k)}: <b>${esc(v)}</b></p>`).join("")}`);
+  saveHistory("Estadística descriptiva",raw,JSON.stringify(d.statistics));
+ }catch(e){setOutput("statOutput",esc(e.message));}
+};
+$("clearHistory").onclick=()=>{localStorage.removeItem("gm_history");renderHistory();};
+renderHistory();
+checkConnection();
+</script>
+</body>
+</html>
