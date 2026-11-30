@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+sympy
+numpy
+scipy
+pydantic
